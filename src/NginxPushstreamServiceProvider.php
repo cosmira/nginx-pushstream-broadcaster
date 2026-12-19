@@ -22,7 +22,7 @@ final class NginxPushstreamServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/nginx-pushstream.php', self::NAME);
-        $this->app->singleton(Publisher::class, function (Application $app): Publisher {
+        $this->app->singleton(function (Application $app): Publisher {
             $config = $app->make('config')->get(self::NAME);
 
             return $this->publisher($app, $config);

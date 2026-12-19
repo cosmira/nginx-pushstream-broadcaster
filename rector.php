@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRector;
 
 return RectorConfig::configure()
@@ -14,11 +13,9 @@ return RectorConfig::configure()
     ])
     ->withPreparedSets(
         deadCode: true,
-        codeQuality: false,
-        codingStyle: false,
+        codeQuality: true,
+        codingStyle: true,
         privatization: true,
-        instanceOf: true,
-        earlyReturn: true,
     )
     ->withComposerBased(
         phpunit: true,
@@ -28,7 +25,6 @@ return RectorConfig::configure()
     ->withSkip([
         // Keep the suite compatible with PHPUnit 11; this adds a PHPUnit 12-only attribute.
         AllowMockObjectsForDataProviderRector::class,
-        ClosureToArrowFunctionRector::class,
     ])
     ->withMemoryLimit('3G')
     ->withPhpSets(php82: true);
