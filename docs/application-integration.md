@@ -59,10 +59,14 @@ Use a normal Laravel Notification when the application owns a named event or sel
 ```php
 use Cosmira\NginxPushstream\PushstreamChannel;
 use Cosmira\NginxPushstream\PushstreamMessage;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-final class ReportReady extends Notification
+final class ReportReady extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public function __construct(private readonly int $reportId) {}
 
     public function via(object $notifiable): array
@@ -97,7 +101,7 @@ An explicit anonymous route of null also skips delivery, with no personal fallba
 Use the dedicated hook rather than overriding Laravel's general route dispatcher.
 
 `via()` uses the channel class; routing uses the stable `pushstream` key.
-For queued delivery, implement Laravel's `ShouldQueue` and use `Queueable` on your domain notification.
+Run `php artisan queue:work` for asynchronous delivery. The `sync` connection sends immediately.
 Laravel controls its connection, retry policy, events, and `NotificationSending` cancellation.
 
 ## Report a failure
@@ -243,11 +247,15 @@ Normal Notifications default to a private channel. Explicitly return a public `C
 namespace App\Notifications;
 
 use Illuminate\Broadcasting\Channel;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 
-final class ReportReady extends Notification
+final class ReportReady extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public function __construct(
         private readonly string $channel,
         private readonly int $reportId,
@@ -359,7 +367,7 @@ Notification::assertSentTo($user, ReportReady::class);
 ```
 
 This verifies dispatch intent. It does not execute channel routing or publish HTTP.
-For transport integration tests, use `Http::fake()` and call the real `$user->notify(...)` or
+For transport integration tests, use `Http::fake()` and call the real `$user->notifyNow(...)` or
 `Notification::route(...)->notifyNow(...)` API. Assert the exact request URL and body.
 
 For event/Notification integration tests, fake HTTP and dispatch through Laravel as shown above.

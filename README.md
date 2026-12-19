@@ -8,10 +8,10 @@ Requires PHP 8.2+ and Laravel 12 or 13 (Laravel 13 requires PHP 8.3+).
 
 ## Installation
 
-Install version 2.1 or later:
+Install version 2.2 or later:
 
 ```sh
-composer require cosmira/nginx-pushstream-broadcaster:^2.1
+composer require cosmira/nginx-pushstream-broadcaster:^2.2
 ```
 
 If your Composer registry does not list the package, add the GitHub repository to your application's `composer.json`:
@@ -24,7 +24,7 @@ If your Composer registry does not list the package, add the GitHub repository t
 }
 ```
 
-Then run `composer require cosmira/nginx-pushstream-broadcaster:^2.1`.
+Then run `composer require cosmira/nginx-pushstream-broadcaster:^2.2`.
 Laravel discovers the service provider automatically.
 
 For direct publishing, setting `NGINX_PUSHSTREAM_URL` is sufficient. Publishing the package configuration is optional:
@@ -59,6 +59,20 @@ Each broadcast connection can override `url`, `timeout`, and `connect_timeout` i
 The URL must contain exactly one `{channel}` placeholder; both path and query endpoints work:
 `http://nginx/pub?id={channel}`.
 
+## Laravel Boost
+
+To give your coding agent the package guidelines and the `nginx-pushstream` skill, run these commands
+in your Laravel application. Skip the first command if you already use [Laravel Boost](https://laravel.com/php/docs/boost).
+
+```sh
+composer require laravel/boost --dev
+php artisan boost:install
+```
+
+Select `cosmira/nginx-pushstream-broadcaster` in the third-party package list and choose your coding agent.
+Start a new session and ask your agent to send a report-ready
+notification to one user and verify the outgoing HTTP request.
+
 ## Laravel Notifications
 
 The `toPushstream()` and `PushstreamMessage` API is available since 2.1.0.
@@ -81,10 +95,14 @@ its `toPushstream()` returns structured application data and the client module:
 ```php
 use Cosmira\NginxPushstream\PushstreamChannel;
 use Cosmira\NginxPushstream\PushstreamMessage;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-final class ReportReady extends Notification
+final class ReportReady extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public function __construct(private readonly int $reportId) {}
 
     public function via(object $notifiable): array
@@ -103,6 +121,8 @@ final class ReportReady extends Notification
 
 $user->notify(new ReportReady(42));
 ```
+
+Run `php artisan queue:work` for an asynchronous queue connection. The `sync` connection sends immediately.
 
 The channel derives the personal destination from `getAuthIdentifier()` and the package salt.
 `PushstreamMessage` supplies the `state`, `data`, and `meta` envelope used by the application client.
